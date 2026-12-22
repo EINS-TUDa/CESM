@@ -473,9 +473,18 @@ class Model():
             name = "storage_charge_power_limit"
         )
 
+        # A period is a run of evenly spaced time steps, storage is cyclic within each period.
+        time = get_set("time")
+        spacing = min((b - a for a, b in zip(time, time[1:])), default=1)
+        period_starts = [i for i in range(len(time)) if i == 0 or time[i] - time[i-1] != spacing]
+        previous_time_step = {}
+        for start, end in zip(period_starts, period_starts[1:] + [len(time)]):
+            for i in range(start, end):
+                previous_time_step[time[i]] = time[i-1] if i > start else time[end-1]
+
         constrs["energy_balance"] = model.addConstrs(
             (
-                vars["E_storage_level"][cs,y,t] == vars["E_storage_level"][cs,y,get_set("time")[get_set("time").index(t)-1]]  
+                vars["E_storage_level"][cs,y,t] == vars["E_storage_level"][cs,y,previous_time_step[t]]
                 + vars["Pin"][cs,y,t] * get_row("dt") * get_row("efficiency_charge",cs) 
                 - vars["Pout"][cs,y,t] * get_row("dt") / get_row("efficiency",cs) 
                 for y in get_set("year")

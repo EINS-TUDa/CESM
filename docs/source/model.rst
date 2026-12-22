@@ -274,5 +274,7 @@ Storage
 .. math:: E\_storage\_level[cs,t,y] = E\_storage\_level[cs, t-1, y] + efficiency\_charge[cs] * Pin[cs, t,y] * dt - (Pout[cs,t,y]*dt)/(efficiency[cs]) \quad \forall y\in Y, \forall t\in T, \forall cs\in SCS
     :label: storage_energy_balance
 
+:math:`t-1` is the previous time step of the same period. A period is a run of evenly spaced time steps, a gap larger than the smallest spacing starts a new one. The first time step of a period follows its last, so storage is cyclic within each period.
+
 .. math:: E\_storage\_level\_max[cs, y] = Cap\_active[cs, y]/c\_rate[cs] \quad \forall y\in Y, \forall cs\in SCS
     :label: c_rate_relation
